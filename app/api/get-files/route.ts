@@ -4,6 +4,7 @@ import {
 	S3Client,
 	S3ClientConfig,
 } from '@aws-sdk/client-s3';
+import { isValidRegion } from "@/lib/aws-region";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest, response: NextResponse) {
@@ -16,6 +17,10 @@ export async function GET(request: NextRequest, response: NextResponse) {
 	const secretAccessKey = (request.headers.get("Authorization") || '').replace('Bearer ', '')
 	const search = `${searchParams.get("search") || ""}`.replaceAll("\"", "")
 	const currentPath = `${searchParams.get("currentPath") || ""}`.replaceAll("\"", "")
+
+	if (!isValidRegion(region)) {
+		return NextResponse.json({ error: "Invalid region" }, { status: 400 })
+	}
 
 	const s3Config: S3ClientConfig = {
 		credentials: {
