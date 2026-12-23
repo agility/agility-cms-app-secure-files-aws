@@ -11,6 +11,7 @@ import {
 } from "@aws-sdk/s3-request-presigner";
 
 
+import { isValidRegion } from "@/lib/aws-region";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -23,6 +24,10 @@ export async function GET(request: NextRequest, response: NextResponse) {
 	const accessKeyId = searchParams.get("accessKeyId") || ""
 	const secretAccessKey = (request.headers.get("Authorization") || '').replace('Bearer ', '')
 	const blobName = searchParams.get("blobName") || ""
+
+	if (!isValidRegion(region)) {
+		return NextResponse.json({ error: "Invalid region" }, { status: 400 })
+	}
 
 	const s3Config: S3ClientConfig = {
 		credentials: {

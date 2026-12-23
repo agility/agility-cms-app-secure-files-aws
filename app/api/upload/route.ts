@@ -7,6 +7,7 @@ import {
 
 } from '@aws-sdk/client-s3';
 import { DateTime } from 'luxon';
+import { isValidRegion } from "@/lib/aws-region";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -28,6 +29,10 @@ export async function POST(request: NextRequest) {
 
 		const secretAccessKey = (request.headers.get("Authorization") || '').replace('Bearer ', '')
 
+
+		if (!isValidRegion(region)) {
+			return NextResponse.json({ error: "Invalid region" }, { status: 400 })
+		}
 
 		const s3Config: S3ClientConfig = {
 			credentials: {
